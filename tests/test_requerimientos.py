@@ -211,6 +211,22 @@ class TestCriterios(Base):
             )
 
     def test_ca12_reclamo_aceptado(self):
+        # Una asistencia marcada como presente no se puede reclamar, ni escribiendo la dirección.
+        self.entrar("estudiante1")
+        presente = (
+            RegistroAsistencia.select()
+            .join(Inscripcion)
+            .where(
+                Inscripcion.estudiante == self.u("estudiante1"),
+                RegistroAsistencia.estado == "presente",
+            )
+            .first()
+        )
+        url = f"/mi-asistencia/registro/{presente.id}/reclamar"
+        antes = Reclamo.select().count()
+        self.assertEqual(self.cliente.get(url).status_code, 302)
+        self.cliente.post(url, data={"descripcion": "Reclamo que no corresponde"})
+        self.assertEqual(Reclamo.select().count(), antes)
         reclamo = Reclamo.select().first()
         self.entrar("secretaria")
         self.cliente.post(

@@ -76,6 +76,7 @@ def justificar(registro_id):
 @requiere("presentar_reclamo")
 def reclamar(registro_id):
     registro = _propio(registro_id)
+    reclamos.exigir_reclamable(registro)
     if request.method == "POST":
         reclamos.presentar(g.usuario, registro, request.form.get("descripcion"))
         flash("Reclamo enviado.", "ok")

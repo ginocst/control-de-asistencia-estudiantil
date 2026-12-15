@@ -4,8 +4,8 @@ from ..auxiliares.errores import ErrorNegocio, exigir
 from ..auxiliares.validaciones import validar_texto
 from ..datos.conexion import database
 from ..modelos.entidades import Auditoria, Reclamo, Usuario
+from ..modelos.enums import EstadoAsistencia, RolUsuario
 from ..modelos.enums import EstadoReclamo as ER
-from ..modelos.enums import RolUsuario
 from .asistencia import cambiar_estado
 from .auditoria import auditoria
 from .eventos import notificar
@@ -20,9 +20,16 @@ def historial(registro):
     )
 
 
+def exigir_reclamable(registro):
+    """Solo una inasistencia se puede reclamar: los demás estados ya cuentan a favor."""
+    if registro.estado != EstadoAsistencia.AUS.value:
+        raise ErrorNegocio("Solo se puede reclamar una inasistencia.")
+
+
 def presentar(estudiante, registro, descripcion):
     exigir_permiso(estudiante, "presentar_reclamo")
     exigir_registro_propio(estudiante, registro)
+    exigir_reclamable(registro)
     descripcion = exigir(validar_texto(descripcion, "Descripción", 500, 10))
     if registro.reclamos.where(Reclamo.estado == ER.PEND.value).exists():
         raise ErrorNegocio("Ya existe un reclamo pendiente para este registro.")
