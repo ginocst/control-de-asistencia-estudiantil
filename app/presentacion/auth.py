@@ -1,6 +1,15 @@
 import hashlib
 
-from flask import Blueprint, flash, g, redirect, render_template, request, session, url_for
+from flask import (
+    Blueprint,
+    flash,
+    g,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
 
 from ..auxiliares.errores import ErrorNegocio
 from ..negocio.autenticacion import autenticar, cambiar_clave
@@ -10,11 +19,13 @@ bp = Blueprint("auth", __name__)
 
 
 def huella(usuario):
-    return hashlib.sha256(f"{usuario.clave_hash}{usuario.rol}".encode()).hexdigest()[:24]
+    return hashlib.sha256(f"{usuario.clave_hash}{usuario.rol}".encode()).hexdigest()[
+        :24
+    ]
 
 
 def iniciar_sesion(usuario):
-    session.clear()  # evita fijación de sesión
+    session.clear()  # Evita la fijación de sesión
     session.permanent = True
     session["uid"], session["huella"] = usuario.id, huella(usuario)
 
@@ -23,8 +34,11 @@ def iniciar_sesion(usuario):
 def login():
     if request.method == "POST":
         try:
-            usuario = autenticar(request.form.get("correo"), request.form.get("clave"),
-                                 request.remote_addr or "")
+            usuario = autenticar(
+                request.form.get("correo"),
+                request.form.get("clave"),
+                request.remote_addr or "",
+            )
         except ErrorNegocio as error:
             flash(str(error), "error")
             return render_template("login.html"), 401
@@ -60,9 +74,12 @@ def cuenta():
 @requiere()
 def notificaciones():
     from ..modelos.entidades import Notificacion
+
     propias = Notificacion.usuario == g.usuario
     if request.method == "POST":
         Notificacion.update(leida=True).where(propias).execute()
         return redirect(url_for("auth.notificaciones"))
-    lista = Notificacion.select().where(propias).order_by(Notificacion.id.desc()).limit(100)
+    lista = (
+        Notificacion.select().where(propias).order_by(Notificacion.id.desc()).limit(100)
+    )
     return render_template("notificaciones.html", lista=lista)

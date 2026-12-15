@@ -1,4 +1,5 @@
 """Módulo de cursos y registro de asistencia."""
+
 from datetime import datetime
 
 from flask import Blueprint, flash, g, redirect, render_template, request, url_for
@@ -34,15 +35,28 @@ def registrar(curso_id):
     curso = Curso.get_by_id(curso_id)
     permisos.exigir_curso(g.usuario, curso)
     if request.method == "POST":
-        estados = {int(k[7:]): v for k, v in request.form.items()
-                   if k.startswith("estado_") and k[7:].isdigit()}
-        sesion = asistencia.registrar_sesion(g.usuario, curso, request.form.get("fecha"),
-                                             request.form.get("modalidad"), estados)
+        estados = {
+            int(k[7:]): v
+            for k, v in request.form.items()
+            if k.startswith("estado_") and k[7:].isdigit()
+        }
+        sesion = asistencia.registrar_sesion(
+            g.usuario,
+            curso,
+            request.form.get("fecha"),
+            request.form.get("modalidad"),
+            estados,
+        )
         flash("Asistencia guardada.", "ok")
         return redirect(url_for("docencia.sesion", sesion_id=sesion.id))
-    return render_template("registrar.html", curso=curso, nomina=asistencia.nomina(curso),
-                           ahora=datetime.now().strftime("%Y-%m-%dT%H:%M"),
-                           modalidades=Modalidad.valores(), estados=EstadoAsistencia.valores())
+    return render_template(
+        "registrar.html",
+        curso=curso,
+        nomina=asistencia.nomina(curso),
+        ahora=datetime.now().strftime("%Y-%m-%dT%H:%M"),
+        modalidades=Modalidad.valores(),
+        estados=EstadoAsistencia.valores(),
+    )
 
 
 @bp.get("/sesiones/<int:sesion_id>")
@@ -60,10 +74,14 @@ def corregir(registro_id):
     registro = RegistroAsistencia.get_by_id(registro_id)
     permisos.exigir_curso(g.usuario, registro.sesion.curso)
     if request.method == "POST":
-        asistencia.corregir(g.usuario, registro, request.form.get("estado"),
-                            request.form.get("motivo"))
+        asistencia.corregir(
+            g.usuario, registro, request.form.get("estado"), request.form.get("motivo")
+        )
         flash("Registro corregido y auditado.", "ok")
         return redirect(url_for("docencia.corregir", registro_id=registro.id))
-    return render_template("corregir.html", registro=registro,
-                           historial=reclamos.historial(registro),
-                           estados=EstadoAsistencia.valores())
+    return render_template(
+        "corregir.html",
+        registro=registro,
+        historial=reclamos.historial(registro),
+        estados=EstadoAsistencia.valores(),
+    )

@@ -8,6 +8,7 @@ from ..negocio.permisos import puede
 
 def requiere(*permisos):
     """Exige sesión iniciada y, si se indican, al menos uno de los permisos."""
+
     def decorar(vista):
         @wraps(vista)
         def envuelta(*args, **kwargs):
@@ -18,5 +19,7 @@ def requiere(*permisos):
             if permisos and not any(puede(g.usuario, p) for p in permisos):
                 raise AccesoDenegado(", ".join(permisos))
             return vista(*args, **kwargs)
+
         return envuelta
+
     return decorar

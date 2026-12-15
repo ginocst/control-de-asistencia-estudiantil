@@ -1,4 +1,5 @@
 """Controles alineados con OWASP Top 10."""
+
 from datetime import datetime
 
 from app.modelos.entidades import Auditoria, Curso, Justificacion, Usuario
@@ -12,13 +13,19 @@ class TestSeguridad(Base):
         self.assertEqual(self.cliente.get("/api/v1/indicadores").status_code, 401)
 
     def test_roles_sin_permiso(self):
-        for alias, url in (("estudiante1", "/reportes"), ("docente", "/admin/usuarios"),
-                           ("secretaria", "/panel"), ("direccion", "/admin/auditoria"),
-                           ("admin", "/reclamos")):
+        for alias, url in (
+            ("estudiante1", "/reportes"),
+            ("docente", "/admin/usuarios"),
+            ("secretaria", "/panel"),
+            ("direccion", "/admin/auditoria"),
+            ("admin", "/reclamos"),
+        ):
             self.entrar(alias)
             with self.subTest(alias=alias, url=url):
                 self.assertEqual(self.cliente.get(url).status_code, 403)
-        self.assertTrue(Auditoria.select().where(Auditoria.accion == "acceso_denegado").exists())
+        self.assertTrue(
+            Auditoria.select().where(Auditoria.accion == "acceso_denegado").exists()
+        )
 
     def test_docente_no_accede_a_curso_ajeno(self):
         ajeno = Curso.get(Curso.docente == self.u("docente2"))
@@ -28,7 +35,9 @@ class TestSeguridad(Base):
     def test_documento_de_otro_estudiante(self):
         j = Justificacion.select().first()
         self.entrar("estudiante1")
-        self.assertEqual(self.cliente.get(f"/justificaciones/{j.id}/documento").status_code, 403)
+        self.assertEqual(
+            self.cliente.get(f"/justificaciones/{j.id}/documento").status_code, 403
+        )
 
     def test_contrasenas_con_hash(self):
         for u in Usuario.select():
@@ -42,7 +51,9 @@ class TestSeguridad(Base):
         self.assertEqual(self.entrar("docente").status_code, 401)
 
     def test_inyeccion_sql_en_login(self):
-        r = self.cliente.post("/login", data={"correo": "' OR 1=1 --", "clave": "' OR '1'='1"})
+        r = self.cliente.post(
+            "/login", data={"correo": "' OR 1=1 --", "clave": "' OR '1'='1"}
+        )
         self.assertEqual(r.status_code, 401)
 
     def test_xss_se_escapa(self):
@@ -67,7 +78,9 @@ class TestSeguridad(Base):
         self.entrar("docente")
         otra = self.app.test_client()
         otra.post("/login", data={"correo": "diego.munoz@live.cl", "clave": CLAVE})
-        self.cliente.post("/cuenta", data={"actual": CLAVE, "nueva": "OtraClaveSegura9"})
+        self.cliente.post(
+            "/cuenta", data={"actual": CLAVE, "nueva": "OtraClaveSegura9"}
+        )
         self.assertEqual(self.cliente.get("/cursos").status_code, 200)
         self.assertEqual(otra.get("/cursos").status_code, 302)
 

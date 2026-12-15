@@ -1,4 +1,5 @@
-"""RF-01: autenticación, bloqueo por intentos fallidos y contraseñas con hash."""
+"""Autenticación, bloqueo por intentos fallidos y contraseñas con hash."""
+
 from datetime import datetime, timedelta
 
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -10,7 +11,8 @@ from ..modelos.entidades import Usuario
 from .auditoria import auditoria
 
 MENSAJE_GENERICO = "Correo o contraseña incorrectos, o cuenta temporalmente bloqueada."
-# Hash de relleno: iguala el tiempo de respuesta cuando el correo no existe.
+# Contraseña falsa para comparar cuando el correo no existe. Así la respuesta tarda lo mismo
+# y nadie puede averiguar qué correos están registrados midiendo el tiempo.
 _HASH_RELLENO = generate_password_hash("relleno-sin-uso")
 
 
@@ -22,8 +24,12 @@ def autenticar(correo, clave, ip=""):
     config = Configuracion()
     usuario = Usuario.get_or_none(Usuario.correo == (correo or "").strip().lower())
     ahora = datetime.now()
-    bloqueado = bool(usuario and usuario.bloqueado_hasta and usuario.bloqueado_hasta > ahora)
-    clave_ok = check_password_hash(usuario.clave_hash if usuario else _HASH_RELLENO, clave or "")
+    bloqueado = bool(
+        usuario and usuario.bloqueado_hasta and usuario.bloqueado_hasta > ahora
+    )
+    clave_ok = check_password_hash(
+        usuario.clave_hash if usuario else _HASH_RELLENO, clave or ""
+    )
 
     if usuario and usuario.habilitado and not bloqueado and clave_ok:
         usuario.intentos_fallidos, usuario.bloqueado_hasta = 0, None

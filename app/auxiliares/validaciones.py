@@ -1,4 +1,5 @@
-"""Validación de entradas. Basado en app/auxiliares/validaciones.py de la unidad 3."""
+"""Validación y normalización de los datos ingresados por el usuario."""
+
 import re
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
@@ -7,55 +8,55 @@ from ..modelos.enums import EstadoAsistencia, Modalidad, RolUsuario
 
 
 def validar_rut(rut):
-    patron_rut = r'^\d{1,3}(\.?\d{3})*-[0-9kK]$'
-    
+    patron_rut = r"^\d{1,3}(\.?\d{3})*-[0-9kK]$"
+
     if re.match(patron_rut, rut):
-        rut_limpio = rut.replace('.', '').replace('-', '')
+        rut_limpio = rut.replace(".", "").replace("-", "")
         dig_ver = rut_limpio[-1]
         num_rut = rut_limpio[:-1]
         rut_invertido = num_rut[::-1]
-        
+
         multiplicador = 2
         suma = 0
-        
+
         for num in rut_invertido:
             suma += int(num) * multiplicador
             multiplicador += 1
             if multiplicador > 7:
                 multiplicador = 2
-                
+
         resto = suma % 11
         final = 11 - resto
-        
-        digito_calculado = ''
+
+        digito_calculado = ""
         if final == 11:
-            digito_calculado = '0'
+            digito_calculado = "0"
         elif final == 10:
-            digito_calculado = 'k'
+            digito_calculado = "k"
         else:
             digito_calculado = str(final)
-            
+
         if digito_calculado.upper() == dig_ver.upper():
-            mensaje = 'RUT válido'
+            mensaje = "RUT válido"
         else:
-            mensaje = 'RUT inválido'
-            rut = ''
+            mensaje = "RUT inválido"
+            rut = ""
     else:
-        mensaje = 'Formato de RUT incorrecto'
-        rut = ''
-    
+        mensaje = "Formato de RUT incorrecto"
+        rut = ""
+
     return rut, mensaje
 
 
 def validar_correo(correo):
-    patron_correo = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
-    
+    patron_correo = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+
     if not re.match(patron_correo, correo):
-        mensaje = 'Formato de correo incorrecto'
-        correo = ''
+        mensaje = "Formato de correo incorrecto"
+        correo = ""
     else:
-        mensaje = 'Formato de correo correcto'
-    
+        mensaje = "Formato de correo correcto"
+
     return correo, mensaje
 
 
@@ -67,7 +68,7 @@ ROLES = tuple(RolUsuario.valores())
 def _validar_opcion(valor, opciones, nombre_campo):
     valor = valor.strip().lower()
     if valor not in opciones:
-        return '', f"{nombre_campo} inválido, debe ser: {', '.join(opciones)}."
+        return "", f"{nombre_campo} inválido, debe ser: {', '.join(opciones)}."
     return valor, f"{nombre_campo} válido."
 
 
@@ -86,7 +87,7 @@ def validar_rol(rol):
 def validar_motivo(motivo):
     motivo = motivo.strip()
     if not motivo:
-        return '', "El motivo es obligatorio."
+        return "", "El motivo es obligatorio."
     return motivo, "Motivo válido."
 
 
@@ -130,6 +131,10 @@ def validar_fecha(valor, formato="%Y-%m-%d"):
 def validar_clave(clave):
     if len(clave) < 10 or len(clave) > 128:
         return "", "La contraseña debe tener entre 10 y 128 caracteres."
-    if not (re.search("[a-z]", clave) and re.search("[A-Z]", clave) and re.search(r"\d", clave)):
+    if not (
+        re.search("[a-z]", clave)
+        and re.search("[A-Z]", clave)
+        and re.search(r"\d", clave)
+    ):
         return "", "La contraseña debe combinar mayúsculas, minúsculas y números."
     return clave, "Contraseña válida."

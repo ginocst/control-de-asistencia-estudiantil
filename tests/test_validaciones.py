@@ -1,4 +1,5 @@
-"""Casos VAL-01 a VAL-08 de la unidad 3, ejecutados sobre el prototipo."""
+"""Pruebas de la validación de los datos de entrada."""
+
 import unittest
 from decimal import Decimal
 
@@ -51,5 +52,10 @@ class TestValidaciones(unittest.TestCase):
 
     def test_clave_segura(self):
         self.assertTrue(v.validar_clave("ClaveSegura123")[0])
-        for clave in ("corta1A", "sinmayusculas123", "SINMINUSCULAS123", "SinNumerosAqui"):
+        for clave in (
+            "corta1A",
+            "sinmayusculas123",
+            "SINMINUSCULAS123",
+            "SinNumerosAqui",
+        ):
             self.assertEqual(v.validar_clave(clave)[0], "")

@@ -1,4 +1,5 @@
 """Control de acceso: matriz de permisos por rol y alcance sobre los datos (denegar por defecto)."""
+
 from ..auxiliares.errores import AccesoDenegado
 from ..modelos.entidades import Asignatura, Curso, Inscripcion
 from ..modelos.enums import RolUsuario as R
@@ -40,7 +41,9 @@ def cursos_visibles(usuario):
         return consulta.where(Asignatura.carrera == usuario.carrera)
     if rol in (R.SEC, R.DIR, R.ADM):
         return consulta
-    return consulta.join_from(Curso, Inscripcion).where(Inscripcion.estudiante == usuario)
+    return consulta.join_from(Curso, Inscripcion).where(
+        Inscripcion.estudiante == usuario
+    )
 
 
 def exigir_curso(usuario, curso):

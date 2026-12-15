@@ -1,8 +1,13 @@
-"""RF-02, RF-03, RF-04 y RF-05."""
+"""Registro, corrección y consulta de la asistencia."""
+
 from datetime import datetime, timedelta
 
 from ..auxiliares.errores import AccesoDenegado, ErrorNegocio, exigir
-from ..auxiliares.validaciones import validar_estado_asistencia, validar_fecha, validar_motivo
+from ..auxiliares.validaciones import (
+    validar_estado_asistencia,
+    validar_fecha,
+    validar_motivo,
+)
 from ..datos.conexion import database
 from ..modelos.entidades import Inscripcion, RegistroAsistencia, Usuario
 from .auditoria import auditoria
@@ -12,10 +17,16 @@ from .sesiones import FabricaSesiones
 
 
 def nomina(curso):
-    return (Inscripcion.select(Inscripcion, Usuario).join(Usuario)
-            .where(Inscripcion.curso == curso, Inscripcion.habilitado == True,  # noqa: E712
-                   Usuario.habilitado == True)  # noqa: E712
-            .order_by(Usuario.apellido, Usuario.nombre))
+    return (
+        Inscripcion.select(Inscripcion, Usuario)
+        .join(Usuario)
+        .where(
+            Inscripcion.curso == curso,
+            Inscripcion.habilitado == True,
+            Usuario.habilitado == True,
+        )
+        .order_by(Usuario.apellido, Usuario.nombre)
+    )
 
 
 def registrar_sesion(docente, curso, fecha_texto, modalidad, estados):
@@ -34,16 +45,25 @@ def registrar_sesion(docente, curso, fecha_texto, modalidad, estados):
     inscripciones = list(nomina(curso))
     if not inscripciones:
         raise ErrorNegocio("El curso no tiene estudiantes inscritos.")
-    limpios = {i.id: exigir(validar_estado_asistencia(estados.get(i.id, ""))) for i in inscripciones}
+    limpios = {
+        i.id: exigir(validar_estado_asistencia(estados.get(i.id, "")))
+        for i in inscripciones
+    }
 
     with database.atomic():
         sesion = FabricaSesiones.crear(curso, modalidad, fecha)
         for inscripcion in inscripciones:
-            registro = RegistroAsistencia.create(sesion=sesion, inscripcion=inscripcion,
-                                                 estado=limpios[inscripcion.id])
+            registro = RegistroAsistencia.create(
+                sesion=sesion, inscripcion=inscripcion, estado=limpios[inscripcion.id]
+            )
             asistencia_registrada.publicar(registro)
-        auditoria.registrar(docente, "registrar_sesion", "sesion", sesion.id,
-                            nuevo=f"{len(inscripciones)} registros")
+        auditoria.registrar(
+            docente,
+            "registrar_sesion",
+            "sesion",
+            sesion.id,
+            nuevo=f"{len(inscripciones)} registros",
+        )
     return sesion
 
 
@@ -56,7 +76,9 @@ def cambiar_estado(usuario, registro, estado, motivo, accion="corregir_registro"
     with database.atomic():
         anterior, registro.estado = registro.estado, estado
         registro.save()
-        auditoria.registrar(usuario, accion, "registro", registro.id, motivo, anterior, estado)
+        auditoria.registrar(
+            usuario, accion, "registro", registro.id, motivo, anterior, estado
+        )
         asistencia_registrada.publicar(registro)
 
 

@@ -1,4 +1,5 @@
 """Patrón Adapter: plataformas de clases virtuales y archivos del sistema académico."""
+
 import csv
 import io
 import json
@@ -8,7 +9,10 @@ class AdaptadorCSV:
     def leer(self, contenido):
         texto = contenido.decode("utf-8-sig")
         separador = ";" if texto.split("\n", 1)[0].count(";") else ","
-        return [dict(fila) for fila in csv.DictReader(io.StringIO(texto), delimiter=separador)]
+        return [
+            dict(fila)
+            for fila in csv.DictReader(io.StringIO(texto), delimiter=separador)
+        ]
 
 
 class AdaptadorJSON:

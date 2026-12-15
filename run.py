@@ -1,9 +1,10 @@
 """Punto de entrada.
 
-  python run.py --demo     carga datos ficticios (solo si la base está vacía)
-  python run.py            inicia en http://127.0.0.1:5000
-  python run.py --https    inicia con HTTPS (certificado autofirmado)
+python run.py --demo     carga datos de prueba (solo si la base de datos está vacía)
+python run.py            inicia en http://127.0.0.1:5000
+python run.py --https    inicia con HTTPS (certificado autofirmado)
 """
+
 import argparse
 import secrets
 
@@ -26,15 +27,19 @@ def cargar_demo(app):
         poblar(clave)
     ruta = Configuracion().instancia / "credenciales_demo.txt"
     ruta.touch(mode=0o600)
-    ruta.write_text("Cuentas de demostración (todas con la misma contraseña)\n"
-                    f"Contraseña: {clave}\n\n" + "\n".join(
-                        f"{u.rol:14} {u.correo}" for u in Usuario.select()) + "\n")
+    ruta.write_text(
+        "Cuentas de demostración (todas con la misma contraseña)\n"
+        f"Contraseña: {clave}\n\n"
+        + "\n".join(f"{u.rol:14} {u.correo}" for u in Usuario.select())
+        + "\n"
+    )
     print(f"Datos cargados. Credenciales en: {ruta}")
 
 
 def main():
-    argumentos = argparse.ArgumentParser(description=__doc__,
-                                         formatter_class=argparse.RawDescriptionHelpFormatter)
+    argumentos = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     argumentos.add_argument("--demo", action="store_true")
     argumentos.add_argument("--https", action="store_true")
     argumentos.add_argument("--puerto", type=int, default=5000)
@@ -47,8 +52,12 @@ def main():
         cargar_demo(app)
         return
     # Solo escucha en el equipo local y con el depurador desactivado.
-    app.run(host="127.0.0.1", port=opciones.puerto, debug=False,
-            ssl_context="adhoc" if opciones.https else None)
+    app.run(
+        host="127.0.0.1",
+        port=opciones.puerto,
+        debug=False,
+        ssl_context="adhoc" if opciones.https else None,
+    )
 
 
 if __name__ == "__main__":

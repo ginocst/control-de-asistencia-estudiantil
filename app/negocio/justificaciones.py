@@ -1,4 +1,5 @@
-"""RF-06: justificaciones con documento adjunto."""
+"""Justificaciones de inasistencia con documento adjunto."""
+
 import uuid
 
 from ..auxiliares.errores import ErrorNegocio, exigir
@@ -6,14 +7,20 @@ from ..auxiliares.validaciones import validar_motivo, validar_texto
 from ..config import Configuracion
 from ..datos.conexion import database
 from ..modelos.entidades import Justificacion
-from ..modelos.enums import EstadoAsistencia, EstadoJustificacion as EJ
+from ..modelos.enums import EstadoAsistencia
+from ..modelos.enums import EstadoJustificacion as EJ
 from .asistencia import cambiar_estado
 from .auditoria import auditoria
 from .eventos import notificar
 from .permisos import exigir_curso, exigir_permiso, exigir_registro_propio
 
 # extensión permitida -> firma inicial del archivo (no se confía en el nombre ni en el navegador)
-FIRMAS = {"pdf": b"%PDF-", "png": b"\x89PNG\r\n\x1a\n", "jpg": b"\xff\xd8\xff", "jpeg": b"\xff\xd8\xff"}
+FIRMAS = {
+    "pdf": b"%PDF-",
+    "png": b"\x89PNG\r\n\x1a\n",
+    "jpg": b"\xff\xd8\xff",
+    "jpeg": b"\xff\xd8\xff",
+}
 
 
 def carpeta_adjuntos():
@@ -38,9 +45,15 @@ def presentar(estudiante, registro, motivo, nombre_archivo, contenido):
 
     guardado = f"{uuid.uuid4().hex}.{extension}"
     (carpeta_adjuntos() / guardado).write_bytes(contenido)
-    justificacion = Justificacion.create(registro=registro, motivo=motivo, documento=guardado,
-                                         nombre_original=nombre_archivo[-191:])
-    auditoria.registrar(estudiante, "presentar_justificacion", "justificacion", justificacion.id)
+    justificacion = Justificacion.create(
+        registro=registro,
+        motivo=motivo,
+        documento=guardado,
+        nombre_original=nombre_archivo[-191:],
+    )
+    auditoria.registrar(
+        estudiante, "presentar_justificacion", "justificacion", justificacion.id
+    )
     return justificacion
 
 
@@ -58,10 +71,23 @@ def resolver(usuario, justificacion, aprobar, respuesta):
         justificacion.save()
         registro = justificacion.registro
         if aprobar and registro.estado != EstadoAsistencia.JUST.value:
-            cambiar_estado(usuario, registro, EstadoAsistencia.JUST.value,
-                           f"Justificación #{justificacion.id} aprobada", "aprobar_justificacion")
+            cambiar_estado(
+                usuario,
+                registro,
+                EstadoAsistencia.JUST.value,
+                f"Justificación #{justificacion.id} aprobada",
+                "aprobar_justificacion",
+            )
         else:
-            auditoria.registrar(usuario, "resolver_justificacion", "justificacion",
-                                justificacion.id, respuesta, nuevo=justificacion.estado)
-        notificar(registro.inscripcion.estudiante,
-                  f"Tu justificación #{justificacion.id} fue {justificacion.estado}. {respuesta}")
+            auditoria.registrar(
+                usuario,
+                "resolver_justificacion",
+                "justificacion",
+                justificacion.id,
+                respuesta,
+                nuevo=justificacion.estado,
+            )
+        notificar(
+            registro.inscripcion.estudiante,
+            f"Tu justificación #{justificacion.id} fue {justificacion.estado}. {respuesta}",
+        )

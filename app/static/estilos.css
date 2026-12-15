@@ -1,38 +1,195 @@
-:root{--azul:#12355b;--borde:#d5dbe3;--fondo:#f4f6f9;--rojo:#b3261e;--verde:#1b6e3a}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,sans-serif;background:var(--fondo);color:#1c2430;line-height:1.45}
-header{display:flex;flex-wrap:wrap;gap:1rem;align-items:center;background:var(--azul);padding:.7rem 1rem}
-header a{color:#fff;text-decoration:none}
-.marca{font-weight:700}
-nav{display:flex;flex-wrap:wrap;gap:.9rem;flex:1;font-size:.93rem}
-main{max-width:1200px;margin:0 auto;padding:1rem}
-h1{font-size:1.45rem}h2{font-size:1.1rem}
-.tarjeta{background:#fff;border:1px solid var(--borde);border-radius:8px;padding:1rem;margin-bottom:1rem}
-.angosta{max-width:420px;margin:2rem auto}
-.rejilla{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
-label{display:block;margin-bottom:.7rem}
-input:not([type=radio]),select,textarea{display:block;width:100%;padding:.45rem;border:1px solid var(--borde);border-radius:5px;font:inherit;background:#fff}
-button,.boton{display:inline-block;background:var(--azul);color:#fff;border:1px solid #fff3;border-radius:5px;padding:.45rem .9rem;cursor:pointer;text-decoration:none;font:inherit}
-.secundario{background:#5d6878}
-.filtros{display:flex;flex-wrap:wrap;gap:.8rem;align-items:flex-end}
-.filtros label{min-width:170px;max-width:260px}
-.filtros button{margin-bottom:.7rem}
-.tabla{overflow-x:auto;background:#fff;border:1px solid var(--borde);border-radius:8px;margin-bottom:1rem}
-table{width:100%;border-collapse:collapse;font-size:.9rem}
-th,td{padding:.5rem .65rem;border-bottom:1px solid var(--borde);text-align:left}
-.opciones label{display:inline-block;margin:0 1rem 0 0}
-.enlinea{display:inline}
-.aviso{padding:.7rem 1rem;border-radius:6px;background:#fff;border-left:5px solid var(--azul)}
-.aviso.error{border-color:var(--rojo)}.aviso.ok{border-color:var(--verde)}
-.riesgo,.estado.ausente,.estado.rechazada,.estado.rechazado{color:var(--rojo);font-weight:600}
-.estado.presente,.estado.aprobada,.estado.aceptado{color:var(--verde);font-weight:600}
-.cifra{font-size:2rem;margin:.2rem 0;font-weight:700}
-progress{width:100%}
-.lista{background:#fff;border:1px solid var(--borde);border-radius:8px;padding:.8rem 2rem}
-.nueva{font-weight:600}
-.pestanas a{margin-right:.8rem}.pestanas .activa{font-weight:700}
-@media (max-width:640px){
-  header{gap:.5rem}
-  nav{flex:1 0 100%;order:3;gap:.3rem .9rem}
-  header form{margin-left:auto}
+:root {
+  --azul: #12355b;
+  --borde: #d5dbe3;
+  --fondo: #f4f6f9;
+  --rojo: #b3261e;
+  --verde: #1b6e3a;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: var(--fondo);
+  color: #1c2430;
+  line-height: 1.45;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  background: var(--azul);
+  padding: 0.7rem 1rem;
+}
+header a {
+  color: #fff;
+  text-decoration: none;
+}
+.marca {
+  font-weight: 700;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+  flex: 1;
+  font-size: 0.93rem;
+}
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+h1 {
+  font-size: 1.45rem;
+}
+h2 {
+  font-size: 1.1rem;
+}
+.tarjeta {
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+.angosta {
+  max-width: 420px;
+  margin: 2rem auto;
+}
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+}
+label {
+  display: block;
+  margin-bottom: 0.7rem;
+}
+input:not([type="radio"]),
+select,
+textarea {
+  display: block;
+  width: 100%;
+  padding: 0.45rem;
+  border: 1px solid var(--borde);
+  border-radius: 5px;
+  font: inherit;
+  background: #fff;
+}
+button,
+.boton {
+  display: inline-block;
+  background: var(--azul);
+  color: #fff;
+  border: 1px solid #fff3;
+  border-radius: 5px;
+  padding: 0.45rem 0.9rem;
+  cursor: pointer;
+  text-decoration: none;
+  font: inherit;
+}
+.secundario {
+  background: #5d6878;
+}
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: flex-end;
+}
+.filtros label {
+  min-width: 170px;
+  max-width: 260px;
+}
+.filtros button {
+  margin-bottom: 0.7rem;
+}
+.tabla {
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+th,
+td {
+  padding: 0.5rem 0.65rem;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+}
+.opciones label {
+  display: inline-block;
+  margin: 0 1rem 0 0;
+}
+.enlinea {
+  display: inline;
+}
+.aviso {
+  padding: 0.7rem 1rem;
+  border-radius: 6px;
+  background: #fff;
+  border-left: 5px solid var(--azul);
+}
+.aviso.error {
+  border-color: var(--rojo);
+}
+.aviso.ok {
+  border-color: var(--verde);
+}
+.riesgo,
+.estado.ausente,
+.estado.rechazada,
+.estado.rechazado {
+  color: var(--rojo);
+  font-weight: 600;
+}
+.estado.presente,
+.estado.aprobada,
+.estado.aceptado {
+  color: var(--verde);
+  font-weight: 600;
+}
+.cifra {
+  font-size: 2rem;
+  margin: 0.2rem 0;
+  font-weight: 700;
+}
+progress {
+  width: 100%;
+}
+.lista {
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: 0.8rem 2rem;
+}
+.nueva {
+  font-weight: 600;
+}
+.pestanas a {
+  margin-right: 0.8rem;
+}
+.pestanas .activa {
+  font-weight: 700;
+}
+@media (max-width: 640px) {
+  header {
+    gap: 0.5rem;
+  }
+  nav {
+    flex: 1 0 100%;
+    order: 3;
+    gap: 0.3rem 0.9rem;
+  }
+  header form {
+    margin-left: auto;
+  }
 }

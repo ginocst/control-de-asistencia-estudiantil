@@ -1,11 +1,28 @@
-"""Modelos del diagrama de clases (unidad 2)."""
+"""Modelos de datos: cada clase corresponde a una tabla de la base de datos."""
+
 from datetime import datetime
 
-from peewee import (AutoField, BooleanField, CharField, DateField, DateTimeField, DecimalField,
-                    ForeignKeyField, IntegerField, Model, TextField)
+from peewee import (
+    AutoField,
+    BooleanField,
+    CharField,
+    DateField,
+    DateTimeField,
+    DecimalField,
+    ForeignKeyField,
+    IntegerField,
+    Model,
+    TextField,
+)
 
 from ..datos.conexion import database
-from .enums import EstadoAsistencia, EstadoJustificacion, EstadoReclamo, Modalidad, RolUsuario
+from .enums import (
+    EstadoAsistencia,
+    EstadoJustificacion,
+    EstadoReclamo,
+    Modalidad,
+    RolUsuario,
+)
 
 
 class ModeloBase(Model):
@@ -23,7 +40,8 @@ class Sede(ModeloBase):
 
 
 class Usuario(ModeloBase):
-    """La jerarquía Usuario/Funcionario del UML se resuelve con la columna rol."""
+    """Todos los tipos de usuario comparten tabla y se distinguen por la columna rol."""
+
     id = AutoField()
     rut = CharField(max_length=12, unique=True)
     nombre = CharField(max_length=25)
@@ -90,8 +108,14 @@ class Curso(ModeloBase):
     @property
     def vigente(self):
         """Un curso opera solo si él y lo que lo compone están activos."""
-        return all((self.habilitado, self.asignatura.habilitado, self.sede.habilitado,
-                    self.periodo.habilitado))
+        return all(
+            (
+                self.habilitado,
+                self.asignatura.habilitado,
+                self.sede.habilitado,
+                self.periodo.habilitado,
+            )
+        )
 
     def __str__(self):
         return f"{self.asignatura.codigo}-{self.seccion} {self.asignatura.nombre}"
@@ -167,6 +191,7 @@ class Notificacion(ModeloBase):
 
 class Auditoria(ModeloBase):
     """Bitácora de solo inserción: la aplicación no ofrece editarla ni borrarla."""
+
     id = AutoField()
     usuario = ForeignKeyField(Usuario, null=True)
     accion = CharField(max_length=40)
@@ -179,5 +204,19 @@ class Auditoria(ModeloBase):
     fecha = DateTimeField(default=datetime.now)
 
 
-TABLAS = [Sede, Usuario, PeriodoAcademico, Asignatura, ReglaAsistencia, Curso, Inscripcion, Sesion,
-          RegistroAsistencia, Justificacion, Reclamo, Alerta, Notificacion, Auditoria]
+TABLAS = [
+    Sede,
+    Usuario,
+    PeriodoAcademico,
+    Asignatura,
+    ReglaAsistencia,
+    Curso,
+    Inscripcion,
+    Sesion,
+    RegistroAsistencia,
+    Justificacion,
+    Reclamo,
+    Alerta,
+    Notificacion,
+    Auditoria,
+]

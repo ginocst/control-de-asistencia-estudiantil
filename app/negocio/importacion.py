@@ -1,4 +1,5 @@
-"""RF-11: importación de estudiantes, cursos, horarios e inscripciones."""
+"""Importación de estudiantes, cursos, horarios e inscripciones."""
+
 import secrets
 
 from peewee import IntegrityError
@@ -7,14 +8,30 @@ from werkzeug.security import generate_password_hash
 from ..auxiliares.errores import ErrorNegocio, exigir
 from ..auxiliares.validaciones import validar_correo, validar_rut, validar_texto
 from ..datos.conexion import database
-from ..modelos.entidades import (Asignatura, Curso, Inscripcion, PeriodoAcademico, Sede, Usuario)
+from ..modelos.entidades import (
+    Asignatura,
+    Curso,
+    Inscripcion,
+    PeriodoAcademico,
+    Sede,
+    Usuario,
+)
 from ..modelos.enums import RolUsuario
 from .auditoria import auditoria
 from .integracion import adaptador_para
 from .permisos import exigir_permiso
 
-COLUMNAS = ["rut", "nombre", "apellido", "correo", "codigo_asignatura", "seccion", "sede",
-            "periodo", "horario"]
+COLUMNAS = [
+    "rut",
+    "nombre",
+    "apellido",
+    "correo",
+    "codigo_asignatura",
+    "seccion",
+    "sede",
+    "periodo",
+    "horario",
+]
 
 
 def normalizar_rut(rut):
@@ -28,29 +45,47 @@ def _procesar(fila):
     nombre = exigir(validar_texto(fila.get("nombre"), "Nombre", 25))
     apellido = exigir(validar_texto(fila.get("apellido"), "Apellido", 25))
     correo = exigir(validar_correo(fila.get("correo", "").lower()))
-    asignatura = Asignatura.get_or_none(Asignatura.codigo == fila.get("codigo_asignatura"))
+    asignatura = Asignatura.get_or_none(
+        Asignatura.codigo == fila.get("codigo_asignatura")
+    )
     sede = Sede.get_or_none(Sede.nombre == fila.get("sede"))
-    periodo = PeriodoAcademico.get_or_none(PeriodoAcademico.nombre == fila.get("periodo"))
+    periodo = PeriodoAcademico.get_or_none(
+        PeriodoAcademico.nombre == fila.get("periodo")
+    )
     if not (asignatura and sede and periodo):
         raise ErrorNegocio("Asignatura, sede o periodo inexistente.")
-    curso = Curso.get_or_none(Curso.asignatura == asignatura, Curso.sede == sede,
-                              Curso.periodo == periodo, Curso.seccion == fila.get("seccion"))
+    curso = Curso.get_or_none(
+        Curso.asignatura == asignatura,
+        Curso.sede == sede,
+        Curso.periodo == periodo,
+        Curso.seccion == fila.get("seccion"),
+    )
     if not curso:
-        raise ErrorNegocio("El curso no existe; debe crearlo el administrador con su docente.")
+        raise ErrorNegocio(
+            "El curso no existe; debe crearlo el administrador con su docente."
+        )
     if not curso.vigente:
         raise ErrorNegocio("El curso está inactivo.")
 
     estudiante = Usuario.get_or_none(Usuario.rut == rut)
     if estudiante is None:
         # Cuenta sin contraseña conocida: el administrador debe asignar una.
-        estudiante = Usuario.create(rut=rut, nombre=nombre, apellido=apellido, correo=correo,
-                                    rol=RolUsuario.EST.value, carrera=asignatura.carrera,
-                                    clave_hash=generate_password_hash(secrets.token_urlsafe(32)))
+        estudiante = Usuario.create(
+            rut=rut,
+            nombre=nombre,
+            apellido=apellido,
+            correo=correo,
+            rol=RolUsuario.EST.value,
+            carrera=asignatura.carrera,
+            clave_hash=generate_password_hash(secrets.token_urlsafe(32)),
+        )
     elif estudiante.rol != RolUsuario.EST.value or estudiante.correo != correo:
         raise ErrorNegocio("El RUT ya existe con otro correo o rol.")
     elif not estudiante.habilitado:
         raise ErrorNegocio("El estudiante está inactivo.")
-    if Inscripcion.get_or_none(Inscripcion.curso == curso, Inscripcion.estudiante == estudiante):
+    if Inscripcion.get_or_none(
+        Inscripcion.curso == curso, Inscripcion.estudiante == estudiante
+    ):
         raise ErrorNegocio("Registro duplicado: la inscripción ya existe.")
     Inscripcion.create(curso=curso, estudiante=estudiante)
     if fila.get("horario"):
@@ -82,5 +117,7 @@ def importar(usuario, nombre_archivo, contenido):
             errores.append((numero, str(error)))
         except IntegrityError:
             errores.append((numero, "Dato duplicado (RUT o correo)."))
-    auditoria.registrar(usuario, "importar", nuevo=f"{cargados} cargados, {len(errores)} rechazados")
+    auditoria.registrar(
+        usuario, "importar", nuevo=f"{cargados} cargados, {len(errores)} rechazados"
+    )
     return cargados, errores

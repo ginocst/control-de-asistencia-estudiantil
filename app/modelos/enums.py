@@ -1,4 +1,5 @@
-"""Valores permitidos. Se mantienen los nombres definidos en la unidad 3."""
+"""Valores permitidos para roles, estados y modalidades."""
+
 from enum import Enum
 
 

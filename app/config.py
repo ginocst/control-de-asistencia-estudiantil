@@ -1,5 +1,5 @@
 """Configuración central (patrón Singleton)."""
-import os
+
 import secrets
 from pathlib import Path
 
@@ -21,7 +21,9 @@ class Configuracion:
 
     def _cargar(self):
         archivo = RAIZ / ".env"
-        env = Config(RepositoryEnv(str(archivo)) if archivo.exists() else RepositoryEmpty())
+        env = Config(
+            RepositoryEnv(str(archivo)) if archivo.exists() else RepositoryEmpty()
+        )
         self.instancia = Path(env("INSTANCE_DIR", default=str(RAIZ / "instancia")))
         self.db_engine = env("DB_ENGINE", default="sqlite")
         self.db_name = env("DB_NAME", default="asistencia")

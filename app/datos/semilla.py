@@ -1,9 +1,17 @@
-"""Datos ficticios de demostración (ninguna persona real)."""
+"""Datos ficticios de demostración."""
+
 import random
 from datetime import date, datetime, timedelta
 
-from ..modelos.entidades import (Asignatura, Curso, Inscripcion, PeriodoAcademico, ReglaAsistencia,
-                                 Sede, Usuario)
+from ..modelos.entidades import (
+    Asignatura,
+    Curso,
+    Inscripcion,
+    PeriodoAcademico,
+    ReglaAsistencia,
+    Sede,
+    Usuario,
+)
 from ..modelos.enums import RolUsuario as R
 from ..negocio import asistencia, justificaciones, reclamos
 from ..negocio.autenticacion import crear_hash
@@ -45,8 +53,15 @@ def poblar(clave, hoy=None):
 
     def usuario(alias, rol, carrera=None):
         nombre, apellido, correo = CUENTAS[alias]
-        return Usuario.create(rut=_rut(next(contador)), nombre=nombre, apellido=apellido,
-                              correo=correo, rol=rol.value, carrera=carrera, clave_hash=clave_hash)
+        return Usuario.create(
+            rut=_rut(next(contador)),
+            nombre=nombre,
+            apellido=apellido,
+            correo=correo,
+            rol=rol.value,
+            carrera=carrera,
+            clave_hash=clave_hash,
+        )
 
     usuario("admin", R.ADM)
     docente = usuario("docente", R.DOC)
@@ -58,18 +73,30 @@ def poblar(clave, hoy=None):
 
     centro = Sede.create(nombre="Sede Centro")
     norte = Sede.create(nombre="Sede Norte")
-    periodo = PeriodoAcademico.create(nombre=f"{hoy.year}-2", fecha_inicio=hoy - timedelta(days=130),
-                                      fecha_fin=hoy + timedelta(days=60))
+    periodo = PeriodoAcademico.create(
+        nombre=f"{hoy.year}-2",
+        fecha_inicio=hoy - timedelta(days=130),
+        fecha_fin=hoy + timedelta(days=60),
+    )
     ReglaAsistencia.create(carrera=CARRERA, periodo=periodo, porcentaje_minimo=75)
     cursos = []
     for codigo, nombre, sede, prof, jornada in (
-            ("TI401", "Ingeniería de Software", centro, docente, "diurna"),
-            ("TI402", "Programación Back End", norte, docente, "vespertina"),
-            ("TI403", "Base de Datos", centro, docente2, "diurna")):
+        ("TI401", "Ingeniería de Software", centro, docente, "diurna"),
+        ("TI402", "Programación Back End", norte, docente, "vespertina"),
+        ("TI403", "Base de Datos", centro, docente2, "diurna"),
+    ):
         asignatura = Asignatura.create(codigo=codigo, nombre=nombre, carrera=CARRERA)
-        cursos.append(Curso.create(asignatura=asignatura, seccion="AP-N4", sede=sede,
-                                   periodo=periodo, docente=prof, jornada=jornada,
-                                   horario="Lunes 08:30-10:00"))
+        cursos.append(
+            Curso.create(
+                asignatura=asignatura,
+                seccion="AP-N4",
+                sede=sede,
+                periodo=periodo,
+                docente=prof,
+                jornada=jornada,
+                horario="Lunes 08:30-10:00",
+            )
+        )
     for curso in cursos:
         inscritos = [Inscripcion.create(curso=curso, estudiante=e) for e in estudiantes]
         for semana in range(8, 0, -1):
@@ -77,12 +104,18 @@ def poblar(clave, hoy=None):
             estados = {}
             for posicion, ins in enumerate(inscritos):
                 probabilidad = {1: 0.55, 5: 0.4}.get(posicion, 0.07)
-                estados[ins.id] = "ausente" if azar.random() < probabilidad else "presente"
+                estados[ins.id] = (
+                    "ausente" if azar.random() < probabilidad else "presente"
+                )
             estados[inscritos[0].id] = "ausente" if semana == 2 else "presente"
             modalidad = ("presencial", "presencial", "hibrida", "virtual")[semana % 4]
-            asistencia.registrar_sesion(curso.docente, curso,
-                                        fecha.replace(hour=8, minute=30).strftime("%Y-%m-%dT%H:%M"),
-                                        modalidad, estados)
+            asistencia.registrar_sesion(
+                curso.docente,
+                curso,
+                fecha.replace(hour=8, minute=30).strftime("%Y-%m-%dT%H:%M"),
+                modalidad,
+                estados,
+            )
 
     # Una justificación y un reclamo pendientes para la demostración
     def ausencia(estudiante):
@@ -92,8 +125,16 @@ def poblar(clave, hoy=None):
                     yield registro
 
     primera = next(ausencia(estudiantes[1]))
-    justificaciones.presentar(estudiantes[1], primera, "Reposo médico por cuadro gripal.",
-                              "certificado.pdf", b"%PDF-1.4\n% documento ficticio de prueba\n%%EOF\n")
-    reclamos.presentar(estudiantes[5], next(ausencia(estudiantes[5])),
-                       "Asistí a la clase, el registro está equivocado.")
+    justificaciones.presentar(
+        estudiantes[1],
+        primera,
+        "Reposo médico por cuadro gripal.",
+        "certificado.pdf",
+        b"%PDF-1.4\n% documento de prueba\n%%EOF\n",
+    )
+    reclamos.presentar(
+        estudiantes[5],
+        next(ausencia(estudiantes[5])),
+        "Asistí a la clase, el registro está equivocado.",
+    )
     return secretaria

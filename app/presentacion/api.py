@@ -1,4 +1,5 @@
 """API REST de solo lectura (usa la misma sesión y permisos que la interfaz)."""
+
 from flask import Blueprint, g, jsonify
 
 from ..modelos.entidades import Inscripcion
@@ -14,9 +15,16 @@ def mi_asistencia():
     salida = []
     for i in Inscripcion.select().where(Inscripcion.estudiante == g.usuario):
         r = reglas.resumen(i)
-        salida.append({"curso": str(i.curso), "sesiones": r["total"], "asistidas": r["asistidas"],
-                       "porcentaje": float(r["porcentaje"]), "minimo": float(r["minimo"]),
-                       "en_riesgo": r["en_riesgo"]})
+        salida.append(
+            {
+                "curso": str(i.curso),
+                "sesiones": r["total"],
+                "asistidas": r["asistidas"],
+                "porcentaje": float(r["porcentaje"]),
+                "minimo": float(r["minimo"]),
+                "en_riesgo": r["en_riesgo"],
+            }
+        )
     return jsonify(salida)
 
 

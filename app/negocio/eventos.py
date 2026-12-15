@@ -1,4 +1,5 @@
 """Patrón Observer: la asistencia publica eventos y los interesados reaccionan."""
+
 from ..modelos.entidades import Notificacion, Usuario
 from ..modelos.enums import EstadoAsistencia, RolUsuario
 from . import reglas
@@ -21,8 +22,11 @@ def notificar(usuario, mensaje):
 
 
 def coordinadores(carrera):
-    return Usuario.select().where(Usuario.rol == RolUsuario.COOR.value,
-                                  Usuario.carrera == carrera, Usuario.habilitado == True)  # noqa: E712
+    return Usuario.select().where(
+        Usuario.rol == RolUsuario.COOR.value,
+        Usuario.carrera == carrera,
+        Usuario.habilitado == True,
+    )
 
 
 class ObservadorAusencia:
@@ -31,12 +35,14 @@ class ObservadorAusencia:
     def actualizar(self, registro):
         if registro.estado == EstadoAsistencia.AUS.value:
             sesion = registro.sesion
-            notificar(registro.inscripcion.estudiante,
-                      f"Se registró una ausencia en {sesion.curso} el {sesion.fecha:%d-%m-%Y}.")
+            notificar(
+                registro.inscripcion.estudiante,
+                f"Se registró una ausencia en {sesion.curso} el {sesion.fecha:%d-%m-%Y}.",
+            )
 
 
 class ObservadorRiesgo:
-    """RF-08: emite la alerta al cruzar bajo el mínimo y la cierra al recuperarse."""
+    """Emite la alerta cuando la asistencia baja del mínimo y la cierra al recuperarse."""
 
     def actualizar(self, registro):
         reglas.evaluar_riesgo(registro.inscripcion, notificar, coordinadores)
