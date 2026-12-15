@@ -47,8 +47,8 @@ def campos(entidad):
             texto("apellido", "Apellido"),
             ("correo", "Correo", "email", None),
             sel("rol", "Rol", [(r, r) for r in RolUsuario.valores()]),
-            texto("carrera", "Carrera (coordinador/estudiante)"),
-            ("clave", "Contraseña (vacío = no cambiar)", "password", None),
+            texto("carrera", "Carrera (solo estudiantes y coordinadores)"),
+            ("clave", "Contraseña (obligatoria al crear; al editar, vacía no cambia)", "password", None),
         ],
         "sedes": lambda: [texto("nombre", "Nombre")],
         "periodos": lambda: [
