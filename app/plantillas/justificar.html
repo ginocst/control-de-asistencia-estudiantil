@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Justificar{% endblock %}
+{% block contenido %}
+<form method="post" enctype="multipart/form-data" class="tarjeta">
+  <h1>Justificar ausencia</h1>
+  <p>{{ registro.sesion.curso }} · {{ registro.sesion.fecha.strftime('%d-%m-%Y') }}</p>
+  {% include 'csrf.html' %}
+  <label>Motivo <textarea name="motivo" required minlength="10" maxlength="500"></textarea></label>
+  <label>Documento (PDF, PNG o JPG, máx. 5 MB) <input type="file" name="documento" accept=".pdf,.png,.jpg,.jpeg" required></label>
+  <button>Enviar</button>
+</form>
+{% endblock %}

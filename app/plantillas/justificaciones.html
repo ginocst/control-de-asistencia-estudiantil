@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titulo %}Justificaciones{% endblock %}
+{% block contenido %}
+<h1>Justificaciones</h1>
+{% for j in lista %}<article class="tarjeta">
+  <h2>#{{ j.id }} · {{ j.registro.inscripcion.estudiante }} · <span class="estado {{ j.estado }}">{{ j.estado }}</span></h2>
+  <p>{{ j.registro.sesion.curso }} · {{ j.registro.sesion.fecha.strftime('%d-%m-%Y') }}</p>
+  <p>{{ j.motivo }}</p>
+  <p><a href="{{ url_for('gestion.documento', jid=j.id) }}">Descargar documento</a></p>
+  {% if j.estado == 'pendiente' %}
+  <form method="post" action="{{ url_for('gestion.resolver_justificacion', jid=j.id) }}">
+    {% include 'csrf.html' %}
+    <label>Respuesta (obligatoria si rechaza) <textarea name="respuesta" maxlength="500"></textarea></label>
+    <button name="decision" value="aprobar">Aprobar</button>
+    <button name="decision" value="rechazar" class="secundario">Rechazar</button>
+  </form>
+  {% else %}<p>Resuelta por {{ j.resuelta_por }}. {{ j.respuesta }}</p>{% endif %}
+</article>{% else %}<p>No hay justificaciones.</p>{% endfor %}
+{% endblock %}

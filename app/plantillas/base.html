@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Inicio{% endblock %} · Control de Asistencia</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+<header>
+  <a class="marca" href="{{ url_for('auth.inicio') }}">IP Horizonte · Asistencia</a>
+  {% if usuario %}
+  <nav>
+    {% if puede(usuario, 'ver_curso') %}<a href="{{ url_for('docencia.cursos') }}">Cursos</a>{% endif %}
+    {% if puede(usuario, 'consultar_mi_asistencia') %}
+      <a href="{{ url_for('estudiante.resumen') }}">Mi asistencia</a>
+      <a href="{{ url_for('estudiante.solicitudes') }}">Mis solicitudes</a>{% endif %}
+    {% if puede(usuario, 'validar_justificacion') %}<a href="{{ url_for('gestion.lista_justificaciones') }}">Justificaciones</a>{% endif %}
+    {% if puede(usuario, 'gestionar_reclamo') %}<a href="{{ url_for('gestion.lista_reclamos') }}">Reclamos</a>{% endif %}
+    {% if puede(usuario, 'ver_alertas') %}<a href="{{ url_for('gestion.alertas') }}">Alertas</a>{% endif %}
+    {% if puede(usuario, 'generar_reportes') %}<a href="{{ url_for('reportes.ver') }}">Reportes</a>{% endif %}
+    {% if puede(usuario, 'ver_panel') %}<a href="{{ url_for('reportes.panel') }}">Indicadores</a>{% endif %}
+    {% if puede(usuario, 'administrar') %}
+      <a href="{{ url_for('admin.entidad', entidad='usuarios') }}">Administración</a>
+      <a href="{{ url_for('admin.importar') }}">Importar</a>
+      <a href="{{ url_for('admin.auditoria') }}">Bitácora</a>{% endif %}
+    <a href="{{ url_for('auth.notificaciones') }}">Notificaciones ({{ sin_leer }})</a>
+    <a href="{{ url_for('auth.cuenta') }}">Cuenta</a>
+  </nav>
+  <form method="post" action="{{ url_for('auth.logout') }}">{% include 'csrf.html' %}<button>Salir</button></form>
+  {% endif %}
+</header>
+<main>
+  {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
+    <p class="aviso {{ categoria }}" role="alert">{{ mensaje }}</p>
+  {% endfor %}
+  {% block contenido %}{% endblock %}
+</main>
+</body>
+</html>

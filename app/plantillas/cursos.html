@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Cursos{% endblock %}
+{% block contenido %}
+<h1>Cursos</h1>
+<div class="tabla"><table>
+<tr><th>Curso</th><th>Sede</th><th>Periodo</th><th>Jornada</th><th>Docente</th><th></th></tr>
+{% for c in cursos %}
+<tr><td><a href="{{ url_for('docencia.curso', curso_id=c.id) }}">{{ c }}</a></td><td>{{ c.sede }}</td><td>{{ c.periodo }}</td>
+<td>{{ c.jornada }}</td><td>{{ c.docente }}</td>
+<td>{% if puede(usuario, 'registrar_asistencia') %}<a class="boton" href="{{ url_for('docencia.registrar', curso_id=c.id) }}">Pasar lista</a>{% endif %}</td></tr>
+{% else %}<tr><td colspan="6">No tienes cursos asignados.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

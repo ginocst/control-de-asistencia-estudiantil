@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titulo %}Pasar lista{% endblock %}
+{% block contenido %}
+<h1>Pasar lista: {{ curso }}</h1>
+<form method="post">
+  {% include 'csrf.html' %}
+  <div class="filtros">
+    <label>Fecha y hora <input type="datetime-local" name="fecha" value="{{ ahora }}" required></label>
+    <label>Modalidad <select name="modalidad">{% for m in modalidades %}<option>{{ m }}</option>{% endfor %}</select></label>
+  </div>
+  <p>Todos parten como <em>presente</em>: solo marca las excepciones.</p>
+  <div class="tabla"><table><tr><th>Estudiante</th><th>Estado</th></tr>
+  {% for i in nomina %}<tr><td>{{ i.estudiante }}</td><td class="opciones">
+    {% for e in estados %}<label><input type="radio" name="estado_{{ i.id }}" value="{{ e }}" {{ 'checked' if loop.first }}> {{ e }}</label>{% endfor %}
+  </td></tr>{% endfor %}
+  </table></div>
+  <button>Guardar asistencia</button>
+</form>
+{% endblock %}

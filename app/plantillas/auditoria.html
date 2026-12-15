@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Bitácora{% endblock %}
+{% block contenido %}
+<h1>Bitácora de auditoría (últimos 200 eventos)</h1>
+<div class="tabla"><table><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Entidad</th><th>Antes</th><th>Después</th><th>Motivo</th><th>IP</th></tr>
+{% for a in lista %}<tr><td>{{ a.fecha.strftime('%d-%m-%Y %H:%M:%S') }}</td><td>{{ a.usuario or '—' }}</td><td>{{ a.accion }}</td>
+<td>{{ a.entidad }} {{ a.entidad_id or '' }}</td><td>{{ a.valor_anterior }}</td><td>{{ a.valor_nuevo }}</td><td>{{ a.motivo }}</td><td>{{ a.ip }}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

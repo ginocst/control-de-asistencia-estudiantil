@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}Detalle{% endblock %}
+{% block contenido %}
+<h1>{{ inscripcion.curso }}</h1>
+<p><strong>{{ datos.porcentaje }}%</strong> de asistencia acumulada (mínimo {{ datos.minimo }}%).</p>
+<div class="tabla"><table><tr><th>Fecha</th><th>Modalidad</th><th>Estado</th><th>Acciones</th></tr>
+{% for r in registros %}<tr><td>{{ r.sesion.fecha.strftime('%d-%m-%Y %H:%M') }}</td><td>{{ r.sesion.modalidad }}</td>
+<td><span class="estado {{ r.estado }}">{{ r.estado }}</span></td>
+<td>{% if r.estado == 'ausente' %}<a href="{{ url_for('estudiante.justificar', registro_id=r.id) }}">Justificar</a> · {% endif %}<a href="{{ url_for('estudiante.reclamar', registro_id=r.id) }}">Reclamar</a></td></tr>{% endfor %}
+</table></div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Mis solicitudes{% endblock %}
+{% block contenido %}
+<h1>Mis solicitudes</h1>
+<h2>Justificaciones</h2>
+<div class="tabla"><table><tr><th>#</th><th>Curso</th><th>Motivo</th><th>Estado</th><th>Respuesta</th><th>Documento</th></tr>
+{% for j in justificaciones %}<tr><td>{{ j.id }}</td><td>{{ j.registro.sesion.curso }}</td><td>{{ j.motivo }}</td><td><span class="estado {{ j.estado }}">{{ j.estado }}</span></td><td>{{ j.respuesta }}</td>
+<td><a href="{{ url_for('gestion.documento', jid=j.id) }}">Descargar</a></td></tr>{% else %}<tr><td colspan="6">Sin justificaciones.</td></tr>{% endfor %}
+</table></div>
+<h2>Reclamos</h2>
+<div class="tabla"><table><tr><th>#</th><th>Curso</th><th>Descripción</th><th>Estado</th><th>Respuesta</th></tr>
+{% for r in reclamos %}<tr><td>{{ r.id }}</td><td>{{ r.registro.sesion.curso }}</td><td>{{ r.descripcion }}</td><td><span class="estado {{ r.estado }}">{{ r.estado }}</span></td><td>{{ r.respuesta }}</td></tr>
+{% else %}<tr><td colspan="5">Sin reclamos.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

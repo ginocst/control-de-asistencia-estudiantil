@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Importar{% endblock %}
+{% block contenido %}
+<form method="post" enctype="multipart/form-data" class="tarjeta">
+  <h1>Importar nóminas y horarios</h1>
+  <p>Archivo CSV o JSON (UTF-8) del sistema académico. Columnas: <code>{{ columnas|join(', ') }}</code></p>
+  {% include 'csrf.html' %}
+  <label>Archivo <input type="file" name="archivo" accept=".csv,.json" required></label>
+  <button>Importar</button>
+</form>
+{% if resultado %}
+<h2>Resultado</h2><p>{{ resultado[0] }} fila(s) cargada(s), {{ resultado[1]|length }} rechazada(s).</p>
+<ul class="lista">{% for n, e in resultado[1] %}<li>Fila {{ n }}: {{ e }}</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

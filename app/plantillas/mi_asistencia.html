@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Mi asistencia{% endblock %}
+{% block contenido %}
+<h1>Mi asistencia</h1>
+<div class="rejilla">
+{% for i, r in filas %}<article class="tarjeta">
+  <h2><a href="{{ url_for('estudiante.detalle', inscripcion_id=i.id) }}">{{ i.curso }}</a></h2>
+  <p class="cifra">{{ r.porcentaje }}%</p>
+  <progress max="100" value="{{ r.porcentaje }}"></progress>
+  <p>{{ r.asistidas }} de {{ r.total }} sesiones · mínimo {{ r.minimo }}%</p>
+  {% if r.en_riesgo %}<p class="riesgo">En riesgo de reprobar por inasistencia</p>{% endif %}
+</article>{% else %}<p>No tienes cursos inscritos.</p>{% endfor %}
+</div>
+{% endblock %}

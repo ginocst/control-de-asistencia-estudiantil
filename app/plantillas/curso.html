@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Curso{% endblock %}
+{% block contenido %}
+<h1>{{ curso }}</h1>
+<p>{{ curso.sede }} · {{ curso.periodo }} · {{ curso.horario }}{% if not curso.vigente %} · <span class="riesgo">Inactivo</span>{% endif %}</p>
+{% if puede(usuario, 'registrar_asistencia') and curso.vigente %}<p><a class="boton" href="{{ url_for('docencia.registrar', curso_id=curso.id) }}">Pasar lista</a></p>{% endif %}
+<h2>Estudiantes</h2>
+<div class="tabla"><table><tr><th>Estudiante</th><th>Asistidas / total</th><th>%</th><th>Estado</th></tr>
+{% for i, r in filas %}<tr><td>{{ i.estudiante }}</td><td>{{ r.asistidas }} / {{ r.total }}</td><td>{{ r.porcentaje }}%</td>
+<td>{% if r.en_riesgo %}<span class="riesgo">En riesgo (mín. {{ r.minimo }}%)</span>{% else %}Al día{% endif %}</td></tr>{% endfor %}
+</table></div>
+<h2>Sesiones</h2>
+<ul class="lista">{% for s in sesiones %}<li><a href="{{ url_for('docencia.sesion', sesion_id=s.id) }}">{{ s.fecha.strftime('%d-%m-%Y %H:%M') }}</a> · {{ s.modalidad }}</li>
+{% else %}<li>Sin sesiones registradas.</li>{% endfor %}</ul>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Reclamos{% endblock %}
+{% block contenido %}
+<h1>Reclamos</h1>
+{% for r, historial in filas %}<article class="tarjeta">
+  <h2>#{{ r.id }} · {{ r.registro.inscripcion.estudiante }} · <span class="estado {{ r.estado }}">{{ r.estado }}</span></h2>
+  <p>{{ r.registro.sesion.curso }} · {{ r.registro.sesion.fecha.strftime('%d-%m-%Y') }} · registrado: {{ r.registro.estado }}</p>
+  <p>{{ r.descripcion }}</p>
+  {% include 'historial.html' %}
+  {% if r.estado == 'pendiente' %}
+  <form method="post" action="{{ url_for('gestion.resolver_reclamo', rid=r.id) }}">
+    {% include 'csrf.html' %}
+    <label>Respuesta <textarea name="respuesta" required minlength="5" maxlength="500"></textarea></label>
+    <label>Estado corregido (si acepta) <select name="nuevo_estado">{% for e in estados %}<option {{ 'selected' if e == 'presente' }}>{{ e }}</option>{% endfor %}</select></label>
+    <button name="decision" value="aceptar">Aceptar y corregir</button>
+    <button name="decision" value="rechazar" class="secundario">Rechazar</button>
+  </form>
+  {% else %}<p>Respuesta: {{ r.respuesta }}</p>{% endif %}
+</article>{% else %}<p>No hay reclamos.</p>{% endfor %}
+{% endblock %}

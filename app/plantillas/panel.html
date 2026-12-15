@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Indicadores{% endblock %}
+{% block contenido %}
+<h1>Panel de indicadores institucionales</h1>
+{% for dimension, grupos in indicadores.items() %}
+<h2>Por {{ dimension }}</h2>
+<div class="rejilla">{% for g in grupos %}<article class="tarjeta">
+  <h3>{{ g.nombre }}</h3><p class="cifra">{{ g.promedio }}%</p><progress max="100" value="{{ g.promedio }}"></progress>
+  <p>{{ g.estudiantes }} estudiante(s) · <span class="{{ 'riesgo' if g.en_riesgo }}">{{ g.en_riesgo }} en riesgo</span></p>
+</article>{% else %}<p>Sin datos.</p>{% endfor %}</div>
+{% endfor %}
+{% endblock %}

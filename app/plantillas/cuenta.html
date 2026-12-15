@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Mi cuenta{% endblock %}
+{% block contenido %}
+<form method="post" class="tarjeta angosta">
+  <h1>Cambiar contraseña</h1>
+  {% include 'csrf.html' %}
+  <label>Actual <input type="password" name="actual" required autocomplete="current-password"></label>
+  <label>Nueva (10+ caracteres, mayúsculas, minúsculas y números)
+    <input type="password" name="nueva" required minlength="10" maxlength="128" autocomplete="new-password"></label>
+  <button>Guardar</button>
+</form>
+{% endblock %}

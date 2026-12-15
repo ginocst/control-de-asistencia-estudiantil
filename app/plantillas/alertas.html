@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Alertas{% endblock %}
+{% block contenido %}
+<h1>Alertas de riesgo</h1>
+<div class="tabla"><table><tr><th>Fecha</th><th>Estudiante</th><th>Curso</th><th>% al emitir</th><th>Destinatarios</th><th>Estado</th></tr>
+{% for a in lista %}<tr><td>{{ a.fecha.strftime('%d-%m-%Y %H:%M') }}</td><td>{{ a.inscripcion.estudiante }}</td><td>{{ a.inscripcion.curso }}</td>
+<td>{{ a.porcentaje }}%</td><td>{{ a.destinatarios }}</td><td>{% if a.activa %}<span class="riesgo">Activa</span>{% else %}Cerrada{% endif %}</td></tr>
+{% else %}<tr><td colspan="6">Sin alertas.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

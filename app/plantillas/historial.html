@@ -1,0 +1,5 @@
+<h2>Historial de modificaciones</h2>
+<div class="tabla"><table><tr><th>Fecha</th><th>Usuario</th><th>Anterior</th><th>Nuevo</th><th>Motivo</th></tr>
+{% for h in historial %}<tr><td>{{ h.fecha.strftime('%d-%m-%Y %H:%M') }}</td><td>{{ h.usuario }}</td><td>{{ h.valor_anterior }}</td><td>{{ h.valor_nuevo }}</td><td>{{ h.motivo }}</td></tr>
+{% else %}<tr><td colspan="5">Sin modificaciones.</td></tr>{% endfor %}
+</table></div>

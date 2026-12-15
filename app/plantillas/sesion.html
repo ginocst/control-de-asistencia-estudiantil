@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titulo %}Sesión{% endblock %}
+{% block contenido %}
+<h1>{{ sesion.curso }}</h1>
+<p>Sesión del {{ sesion.fecha.strftime('%d-%m-%Y %H:%M') }} · modalidad {{ sesion.modalidad }}{% if sesion.enlace %} · enlace (simulado): <code>{{ sesion.enlace }}</code>{% endif %}</p>
+<div class="tabla"><table><tr><th>Estudiante</th><th>Estado</th><th></th></tr>
+{% for r in registros %}<tr><td>{{ r.inscripcion.estudiante }}</td><td><span class="estado {{ r.estado }}">{{ r.estado }}</span></td>
+<td><a href="{{ url_for('docencia.corregir', registro_id=r.id) }}">Corregir / historial</a></td></tr>{% endfor %}
+</table></div>
+<p><a href="{{ url_for('docencia.curso', curso_id=sesion.curso_id) }}">Volver al curso</a></p>
+{% endblock %}

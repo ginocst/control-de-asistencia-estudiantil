@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Reclamo{% endblock %}
+{% block contenido %}
+<form method="post" class="tarjeta">
+  <h1>Presentar reclamo</h1>
+  <p>{{ registro.sesion.curso }} · {{ registro.sesion.fecha.strftime('%d-%m-%Y') }} · registrado: {{ registro.estado }}</p>
+  {% include 'csrf.html' %}
+  <label>Describe el error <textarea name="descripcion" required minlength="10" maxlength="500"></textarea></label>
+  <button>Enviar reclamo</button>
+</form>
+{% include 'historial.html' %}
+{% endblock %}

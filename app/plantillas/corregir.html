@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Corregir registro{% endblock %}
+{% block contenido %}
+<h1>Corregir registro</h1>
+<p>{{ registro.inscripcion.estudiante }} · {{ registro.sesion.curso }} · {{ registro.sesion.fecha.strftime('%d-%m-%Y %H:%M') }} · actual: <span class="estado {{ registro.estado }}">{{ registro.estado }}</span></p>
+<form method="post" class="tarjeta">
+  {% include 'csrf.html' %}
+  <label>Nuevo estado <select name="estado">{% for e in estados %}<option>{{ e }}</option>{% endfor %}</select></label>
+  <label>Motivo (obligatorio) <textarea name="motivo" required maxlength="500"></textarea></label>
+  <button>Aplicar corrección</button>
+</form>
+{% include 'historial.html' %}
+<p><a href="{{ url_for('docencia.sesion', sesion_id=registro.sesion_id) }}">Volver a la sesión</a></p>
+{% endblock %}

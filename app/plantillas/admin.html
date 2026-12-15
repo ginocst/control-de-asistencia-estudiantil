@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Administración{% endblock %}
+{% block contenido %}
+<h1>Administración: {{ entidad }}</h1>
+<p class="pestanas">{% for e in entidades %}<a href="{{ url_for('admin.entidad', entidad=e) }}" class="{{ 'activa' if e == entidad }}">{{ e }}</a>{% endfor %}</p>
+<form method="post" class="tarjeta filtros">
+  {% include 'csrf.html' %}
+  <strong>{{ 'Editar #%s' % objeto.id if objeto else 'Nuevo' }}</strong>
+  {% for nombre, etiqueta, tipo, opciones in campos %}<label>{{ etiqueta }}
+    {% if tipo == 'select' %}<select name="{{ nombre }}">{% for v, t in opciones %}<option value="{{ v }}" {{ 'selected' if valor(objeto, nombre) == v }}>{{ t }}</option>{% endfor %}</select>
+    {% else %}<input type="{{ tipo }}" name="{{ nombre }}" value="{{ valor(objeto, nombre) }}" maxlength="191" {{ 'autocomplete=new-password' if tipo == 'password' }}>{% endif %}
+  </label>{% endfor %}
+  <button>Guardar</button>
+  {% if objeto %}<a href="{{ url_for('admin.entidad', entidad=entidad) }}">Cancelar</a>{% endif %}
+</form>
+<div class="tabla"><table><tr>{% for c in cabeceras %}<th>{{ c }}</th>{% endfor %}<th>Estado</th><th>Acciones</th></tr>
+{% for x, celdas in filas %}<tr>{% for c in celdas %}<td>{{ c }}</td>{% endfor %}
+<td>{{ 'Activo' if x.habilitado else 'Inactivo' }}</td>
+<td><a href="?editar={{ x.id }}">Editar</a>
+<form method="post" class="enlinea">{% include 'csrf.html' %}<input type="hidden" name="id" value="{{ x.id }}">
+<button name="accion" value="alternar" class="secundario">{{ 'Desactivar' if x.habilitado else 'Activar' }}</button></form></td></tr>{% endfor %}
+</table></div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<h1>Hola, {{ usuario.nombre }}</h1>
+<p>Perfil: <strong>{{ usuario.rol }}</strong>. Usa el menú superior para acceder a las funciones de tu rol.</p>
+<p>Tienes {{ sin_leer }} notificación(es) sin leer.</p>
+{% endblock %}

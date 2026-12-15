@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}Notificaciones{% endblock %}
+{% block contenido %}
+<h1>Notificaciones</h1>
+<form method="post">{% include 'csrf.html' %}<button>Marcar todas como leídas</button></form>
+<ul class="lista">
+{% for n in lista %}<li class="{{ '' if n.leida else 'nueva' }}">{{ n.fecha.strftime('%d-%m-%Y %H:%M') }} — {{ n.mensaje }}</li>
+{% else %}<li>Sin notificaciones.</li>{% endfor %}
+</ul>
+{% endblock %}
